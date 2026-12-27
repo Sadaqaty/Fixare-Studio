@@ -104,6 +104,8 @@ export class SocialProofEngine {
     }
 
     start() {
+        if (this._timer || this._initialTimer) return;
+
         const showRandom = () => {
             // 30% chance every 90 seconds
             if (Math.random() > 0.70) {
@@ -117,7 +119,8 @@ export class SocialProofEngine {
 
         // Show first message after 15-45 seconds
         const initialDelay = 15000 + Math.random() * 30000;
-        setTimeout(() => {
+        this._initialTimer = setTimeout(() => {
+            this._initialTimer = null;
             showRandom();
             // Then every 90 seconds
             this._timer = setInterval(showRandom, 90000);
@@ -125,6 +128,12 @@ export class SocialProofEngine {
     }
 
     stop() {
+        // Both timers: the initial delay used to survive stop(), so the engine
+        // restarted itself after destroy().
+        if (this._initialTimer) {
+            clearTimeout(this._initialTimer);
+            this._initialTimer = null;
+        }
         if (this._timer) {
             clearInterval(this._timer);
             this._timer = null;
