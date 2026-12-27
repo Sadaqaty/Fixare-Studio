@@ -78,7 +78,11 @@ export class VisitorTracker {
     }
 
     identify(name) {
-        return this.tracker.identify(name);
+        const result = this.tracker.identify(name);
+        // Push to the visitors row immediately: the storage-event listener in
+        // admin-bridge never fires in the tab that wrote the name.
+        this.admin?._updateVisitorName?.(name);
+        return result;
     }
 
     track(action, note = '') {

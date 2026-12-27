@@ -449,8 +449,73 @@ export class UI {
             } else {
                 history.forEach(m => this._addChatMessage(m.text, m.type, false));
             }
+            // Ask for a name on first chat so sessions aren't all "Anonymous".
+            // Skippable: dismissing writes vt_name_asked so we never nag again.
+            if (!localStorage.getItem('name') && !localStorage.getItem('vt_name_asked')) {
+                this._renderNamePrompt();
+            }
             msgsContainer.scrollTop = msgsContainer.scrollHeight;
         }
+    }
+
+    _renderNamePrompt() {
+        const msgs = document.getElementById('vt-chat-msgs');
+        if (!msgs || document.getElementById('vt-name-prompt')) return;
+
+        const wrap = document.createElement('div');
+        wrap.id = 'vt-name-prompt';
+        wrap.style.cssText = 'align-self: flex-start; max-width: 92%; background: rgba(255,255,255,0.1); border-left: 2px solid #00d2ff; border-radius: 12px 12px 12px 0; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;';
+
+        const label = document.createElement('div');
+        label.textContent = 'What should we call you?';
+        label.style.cssText = 'color: white; font-size: 13px;';
+
+        const row = document.createElement('div');
+        row.style.cssText = 'display: flex; gap: 6px; flex-wrap: wrap;';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = 'Your name';
+        input.maxLength = 40;
+        input.style.cssText = 'flex: 1; min-width: 120px; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; padding: 8px 12px; color: white; outline: none; font-size: 13px;';
+
+        const save = document.createElement('button');
+        save.type = 'button';
+        save.textContent = 'Save';
+        save.style.cssText = 'background: #00d2ff; color: #04222b; border: none; border-radius: 20px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer;';
+
+        const skip = document.createElement('button');
+        skip.type = 'button';
+        skip.textContent = 'Skip';
+        skip.style.cssText = 'background: transparent; color: rgba(255,255,255,0.6); border: 1px solid rgba(255,255,255,0.2); border-radius: 20px; padding: 8px 12px; font-size: 13px; cursor: pointer;';
+
+        const dismiss = () => {
+            localStorage.setItem('vt_name_asked', '1');
+            wrap.remove();
+        };
+
+        save.onclick = () => {
+            const name = input.value.trim().slice(0, 40);
+            if (!name) { input.focus(); return; }
+            // identify() persists to localStorage 'name'; the DB write must happen
+            // here too because the storage event only fires in OTHER tabs.
+            this.tracker?.identify(name);
+            this.telegram?._updateVisitorName?.(name);
+            const header = document.getElementById('vt-visitor-name');
+            if (header) header.textContent = name;
+            dismiss();
+        };
+        skip.onclick = dismiss;
+        input.addEventListener('keydown', (e) => { if (e.key === 'Enter') save.onclick(); });
+
+        row.appendChild(input);
+        row.appendChild(save);
+        row.appendChild(skip);
+        wrap.appendChild(label);
+        wrap.appendChild(row);
+        msgs.appendChild(wrap);
+        msgs.scrollTop = msgs.scrollHeight;
+        setTimeout(() => input.focus(), 100);
     }
 
     _addChatMessage(text, type, save = true) {
