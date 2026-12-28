@@ -88,7 +88,7 @@ async function fetchPublishedPosts() {
   if (!client) throw new Error('Blog is unavailable right now (no connection).');
   const { data, error } = await client
     .from('blog_posts')
-    .select('id, slug, title, excerpt, cover_image, tags, author_name, published_at, content, content_html')
+    .select('id, slug, title, excerpt, cover_image, tags, author_name, author_avatar, published_at, content, content_html')
     .eq('status', 'published')
     .order('published_at', { ascending: false });
   if (error) throw new Error(error.message);
@@ -98,6 +98,15 @@ async function fetchPublishedPosts() {
 /* ------------------------------------------------------------------ */
 /* Blog index: card grid                                              */
 /* ------------------------------------------------------------------ */
+
+/** Author avatar (snapshot from admin_profiles) or an initials fallback. */
+function authorAvatar(post, extraClass) {
+  const cls = extraClass ? `author-avatar ${extraClass}` : 'author-avatar';
+  if (post.author_avatar) {
+    return `<span class="${cls}"><img src="${escapeHtml(post.author_avatar)}" alt="${escapeHtml(post.author_name || '')}" loading="lazy"></span>`;
+  }
+  return `<span class="${cls}" aria-hidden="true">${escapeHtml(initials(post.author_name))}</span>`;
+}
 
 function renderCard(post) {
   const cover = post.cover_image
@@ -126,7 +135,7 @@ function renderCard(post) {
         </h2>
         <p class="card-excerpt">${escapeHtml(post.excerpt || '')}</p>
         <div class="card-author">
-          <span class="author-avatar" aria-hidden="true">${escapeHtml(initials(post.author_name))}</span>
+          ${authorAvatar(post)}
           <span>By ${escapeHtml(post.author_name || 'Fixare Studio')}</span>
         </div>
         <a class="read-link" href="post.html?slug=${encodeURIComponent(post.slug)}">Read article &rarr;</a>
@@ -316,7 +325,7 @@ async function renderPost() {
   document.getElementById('post-content').innerHTML = post.content_html || '';
 
   document.getElementById('post-byline').innerHTML = `
-    <span class="author-avatar" aria-hidden="true">${escapeHtml(initials(post.author_name))}</span>
+    ${authorAvatar(post)}
     <span>Written by <strong>${escapeHtml(post.author_name || 'Fixare Studio')}</strong></span>`;
 
   renderShareRow(post, url);
