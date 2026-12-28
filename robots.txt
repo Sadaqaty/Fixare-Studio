@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /Template.html
+
+Sitemap: https://fixarestudio.com/sitemap.xml
