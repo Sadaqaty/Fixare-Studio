@@ -6,6 +6,12 @@
  * has to fetch published rows and inject `content_html` — no markdown lib,
  * no build step (GitHub Pages deploys the static files as-is).
  *
+ * Published posts are ALSO written out as static files at
+ * `blog/<slug>.html` by the `blog-sync` edge function, so a shared link
+ * carries that post's own title, Open Graph image and article body in the
+ * HTML response. This module hydrates those pages (share row only) and
+ * falls back to fetching when a page was generated before the post existed.
+ *
  * Requires, in order: @supabase/supabase-js (CDN), js/visitor-tracker/
  * supabase-client.js (exposes getVtSupabase()), then this module.
  */
@@ -53,8 +59,23 @@ function readingTime(post) {
   return Math.max(1, Math.round(words / 200));
 }
 
+/**
+ * Canonical URL for a post. It points at the generated static file
+ * (`blog/<slug>.html`) rather than at `post.html?slug=…`: only the static
+ * file carries this post's own <title>, Open Graph tags and article body in
+ * the served HTML, which is what link previews and crawlers read — they do
+ * not run JavaScript. The page lives next to `post.html` so every relative
+ * asset path (`../js/…`, `../css/…`) resolves identically.
+ * `post.html?slug=…` keeps working as the dynamic fallback for links
+ * shared before static generation existed.
+ */
 function shareUrl(post) {
-  return `${SITE_ORIGIN}/blog/post.html?slug=${encodeURIComponent(post.slug)}`;
+  return `${SITE_ORIGIN}/blog/${encodeURIComponent(post.slug)}.html`;
+}
+
+/** Relative in-site link to a post's static page (used by the index grid). */
+function postHref(post) {
+  return `${encodeURIComponent(post.slug)}.html`;
 }
 
 function initials(name) {
@@ -120,7 +141,7 @@ function renderCard(post) {
 
   return `
     <article class="post-card">
-      <a href="post.html?slug=${encodeURIComponent(post.slug)}" aria-label="${escapeHtml(post.title)}">
+      <a href="${postHref(post)}" aria-label="${escapeHtml(post.title)}">
         ${cover}
       </a>
       <div class="card-body">
@@ -131,14 +152,14 @@ function renderCard(post) {
           <span>${readingTime(post)} min read</span>
         </div>
         <h2 class="card-title">
-          <a href="post.html?slug=${encodeURIComponent(post.slug)}">${escapeHtml(post.title)}</a>
+          <a href="${postHref(post)}">${escapeHtml(post.title)}</a>
         </h2>
         <p class="card-excerpt">${escapeHtml(post.excerpt || '')}</p>
         <div class="card-author">
           ${authorAvatar(post)}
           <span>By ${escapeHtml(post.author_name || 'Fixare Studio')}</span>
         </div>
-        <a class="read-link" href="post.html?slug=${encodeURIComponent(post.slug)}">Read article &rarr;</a>
+        <a class="read-link" href="${postHref(post)}">Read article &rarr;</a>
       </div>
     </article>`;
 }
@@ -334,9 +355,38 @@ async function renderPost() {
   setStatus('');
 }
 
+/**
+ * Post data baked into a generated static page by the blog-sync edge
+ * function. Everything except the article body is included — the body is
+ * already in the markup, and duplicating it would double the page weight.
+ */
+function readStaticPost() {
+  const el = document.getElementById('post-data');
+  if (!el) return null;
+  try {
+    const data = JSON.parse(el.textContent);
+    return data && data.slug ? data : null;
+  } catch {
+    return null;
+  }
+}
+
 const page = document.body.dataset.blogPage;
 if (page === 'post') {
-  renderPost();
+  const staticPost = readStaticPost();
+  if (staticPost) {
+    // Generated page: title, meta tags and article body are already in the
+    // HTML, so there is nothing to fetch — only the share row still needs
+    // wiring up (and applyPostMeta re-asserts the same values we served).
+    const url = shareUrl(staticPost);
+    renderShareRow(staticPost, url);
+    applyPostMeta(staticPost, url);
+    const article = document.getElementById('post-article');
+    if (article) article.hidden = false;
+    setStatus('');
+  } else {
+    renderPost();
+  }
 } else if (page === 'index') {
   renderIndex();
 }
