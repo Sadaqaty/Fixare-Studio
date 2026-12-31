@@ -3,7 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Security Acknowledgments — FixaRestudio</title>
+
+  <!-- Primary SEO -->
+  <title>Security Acknowledgments — FixaRestudio | Responsible Disclosure Hall of Fame</title>
+  <meta name="description" content="FixaRestudio thanks the security researchers who responsibly disclosed vulnerabilities. See our acknowledgment list of reported issues, including API vulnerabilities, SQL injection, XSS, and Supabase RLS gaps.">
+  <meta name="keywords" content="security acknowledgments, responsible disclosure, vulnerability disclosure, FixaRestudio security, bug bounty, security researchers, API vulnerability, SQL injection, XSS, Supabase RLS">
+  <meta name="author" content="FixaRestudio">
+  <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <link rel="canonical" href="https://fixarestudio.com/security/acknowledgments">
+
+  <!-- Language / Geo -->
+  <meta http-equiv="content-language" content="en">
+  <meta name="geo.region" content="US">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="FixaRestudio">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:title" content="Security Acknowledgments — FixaRestudio">
+  <meta property="og:description" content="We thank the researchers who responsibly disclosed security issues to FixaRestudio. View our acknowledgment list and responsible disclosure hall of fame.">
+  <meta property="og:url" content="https://fixarestudio.com/security/acknowledgments">
+  <meta property="og:image" content="https://fixarestudio.com/assets/og-security-acknowledgments.png">
+  <meta property="og:image:alt" content="FixaRestudio Security Acknowledgments">
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@fixarestudio">
+  <meta name="twitter:creator" content="@fixarestudio">
+  <meta name="twitter:title" content="Security Acknowledgments — FixaRestudio">
+  <meta name="twitter:description" content="We thank the security researchers who responsibly disclosed vulnerabilities to FixaRestudio.">
+  <meta name="twitter:image" content="https://fixarestudio.com/assets/og-security-acknowledgments.png">
+
+  <!-- Security / Trust -->
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="theme-color" content="#111111">
+
+  <!-- Structured Data: WebPage -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Security Acknowledgments — FixaRestudio",
+    "description": "FixaRestudio thanks the security researchers who responsibly disclosed vulnerabilities.",
+    "url": "https://fixarestudio.com/security/acknowledgments",
+    "inLanguage": "en",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "FixaRestudio",
+      "url": "https://fixarestudio.com"
+    },
+    "breadcrumb": {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://fixarestudio.com/" },
+        { "@type": "ListItem", "position": 2, "name": "Security", "item": "https://fixarestudio.com/security/" },
+        { "@type": 3, "@type": "ListItem", "position": 3, "name": "Acknowledgments", "item": "https://fixarestudio.com/security/acknowledgments" }
+      ]
+    }
+  }
+  </script>
+
+  <!-- Structured Data: Table of Acknowledgments -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "Security Acknowledgments",
+    "description": "Researchers who responsibly disclosed security issues to FixaRestudio.",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "QuickSilver — APIs vulnerability (2025-06-13)" },
+      { "@type": "ListItem", "position": 2, "name": "CyberKnight — SQL Injection in login (2026-05-22)" },
+      { "@type": "ListItem", "position": 3, "name": "[REDACTED] — Cross-Site Scripting (XSS) in comments (2026-08-05)" },
+      { "@type": "ListItem", "position": 4, "name": "Shahzad — Supabase RLS & backend authorization verification gap (2026-12-30)" }
+    ]
+  }
+  </script>
+
   <style>
     body { font-family: system-ui, sans-serif; line-height: 1.6; max-width: 820px; margin: 2rem auto; padding: 0 1rem; color: #111; }
     table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
@@ -19,27 +95,31 @@
   <table>
     <thead>
       <tr>
-        <th>Researcher</th>
-        <th>Report</th>
-        <th>Date</th>
+        <th scope="col">Researcher</th>
+        <th scope="col">Report</th>
+        <th scope="col">Date</th>
       </tr>
     </thead>
     <tbody>
       <tr>
         <td>QuickSilver</td>
         <td>APIs vulnerability</td>
-        <td>2025-6-13</td>
+        <td><time datetime="2025-06-13">2025-06-13</time></td>
       </tr>
       <tr>
         <td>CyberKnight</td>
         <td>SQL Injection in login</td>
-        <td>2026-5-22</td>
+        <td><time datetime="2026-05-22">2026-05-22</time></td>
       </tr>
       <tr>
         <td>[REDACTED]</td>
         <td>Cross-Site Scripting (XSS) in comments</td>
-        <td>2026-8-5</td>
-        </tr>
+        <td><time datetime="2026-08-05">2026-08-05</time></td>
+      </tr>
+      <tr>
+        <td>Shahzad</td>
+        <td>Supabase RLS &amp; backend authorization verification gap</td>
+        <td><time datetime="2026-12-30">2026-12-30</time></td>
       </tr>
     </tbody>
   </table>
