@@ -15,14 +15,14 @@
     <meta property="og:site_name" content="Fixare Studio">
     <meta property="og:title" content="Stop Hand-Packing Consent Strings | Fixare Studio Blog">
     <meta property="og:description" content="A Free US Privacy &amp; IAB GPP Encoder If you&#39;ve ever had to produce a US Privacy String or an IAB GPP string for a CCPA/CPRA request, you already know how this goes. The spec is…">
-    <meta property="og:image" content="https://nwtrcdehilebjafrdyay.supabase.co/storage/v1/object/public/blog-images/1fdd1039-e307-4afa-8220-4fb77690da7f/1798739244413-1798739225281.jpg">
+    <meta property="og:image" content="https://nwtrcdehilebjafrdyay.supabase.co/storage/v1/object/public/blog-images/1fdd1039-e307-4afa-8220-4fb77690da7f/1798739803957-1798739778472.jpg">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://fixarestudio.com/blog/stop-hand-packing-consent-strings.html">
     <meta name="twitter:title" content="Stop Hand-Packing Consent Strings | Fixare Studio Blog">
     <meta name="twitter:description" content="A Free US Privacy &amp; IAB GPP Encoder If you&#39;ve ever had to produce a US Privacy String or an IAB GPP string for a CCPA/CPRA request, you already know how this goes. The spec is…">
-    <meta name="twitter:image" content="https://nwtrcdehilebjafrdyay.supabase.co/storage/v1/object/public/blog-images/1fdd1039-e307-4afa-8220-4fb77690da7f/1798739244413-1798739225281.jpg">
+    <meta name="twitter:image" content="https://nwtrcdehilebjafrdyay.supabase.co/storage/v1/object/public/blog-images/1fdd1039-e307-4afa-8220-4fb77690da7f/1798739803957-1798739778472.jpg">
 
     <!-- Favicon & Touch Icons -->
     <link rel="icon" type="image/svg+xml" href="../Assets/fixare.svg">
@@ -43,7 +43,7 @@
   "url": "https://fixarestudio.com/blog/stop-hand-packing-consent-strings.html",
   "mainEntityOfPage": "https://fixarestudio.com/blog/stop-hand-packing-consent-strings.html",
   "datePublished": "2026-12-31T17:47:48.742+00:00",
-  "dateModified": "2026-12-31T17:47:48.742+00:00",
+  "dateModified": "2026-12-31T17:56:59.71+00:00",
   "author": {
     "@type": "Person",
     "name": "Sadaqat Ali"
@@ -57,7 +57,7 @@
       "url": "https://fixarestudio.com/assets/Fixare-Square.png"
     }
   },
-  "image": "https://nwtrcdehilebjafrdyay.supabase.co/storage/v1/object/public/blog-images/1fdd1039-e307-4afa-8220-4fb77690da7f/1798739244413-1798739225281.jpg",
+  "image": "https://nwtrcdehilebjafrdyay.supabase.co/storage/v1/object/public/blog-images/1fdd1039-e307-4afa-8220-4fb77690da7f/1798739803957-1798739778472.jpg",
   "inLanguage": "en"
 }
     </script>
@@ -730,7 +730,7 @@
                     </div>
                     <h1 id="post-title">Stop Hand-Packing Consent Strings</h1>
                     <p class="article-dek" id="post-dek">A Free US Privacy &amp; IAB GPP Encoder If you&#39;ve ever had to produce a US Privacy String or an IAB GPP string for a CCPA/CPRA request, you already know how this goes. The spec is…</p>
-                    <img class="article-cover" id="post-cover" src="https://nwtrcdehilebjafrdyay.supabase.co/storage/v1/object/public/blog-images/1fdd1039-e307-4afa-8220-4fb77690da7f/1798739244413-1798739225281.jpg" alt="Stop Hand-Packing Consent Strings">
+                    <img class="article-cover" id="post-cover" src="https://nwtrcdehilebjafrdyay.supabase.co/storage/v1/object/public/blog-images/1fdd1039-e307-4afa-8220-4fb77690da7f/1798739803957-1798739778472.jpg" alt="Stop Hand-Packing Consent Strings">
                 </header>
 
                 <div class="article" id="post-content"><h1>A Free US Privacy &amp; IAB GPP Encoder</h1>
@@ -738,35 +738,37 @@
 <p>That&#39;s the problem the <a href="https://pcapi.fixarestudio.com" target="_blank" rel="noopener noreferrer">Privacy &amp; Consent API</a> solves. One POST request with a consent object, and you get both strings back: the USP v1 string and the full IAB GPP string, along with the real <code>gpp_sid</code> section IDs. No encoder bundle to ship, no consent state stored anywhere.</p>
 <h2>What it actually does</h2>
 <p>You send a small JSON body with the jurisdiction, notice flag, opt-out flags, and the GPC signal. The API returns:</p>
-<ul><li><strong>USP v1 string</strong> — the format ad partners expect for CCPA/CPRA.</li><li><strong>IAB GPP string</strong> — real encoding across 21 US sections, not a placeholder.</li><li><strong><code>gpp_sid</code></strong> — the section IDs, ready to pass downstream.</li></ul>
+<ul><li><strong><code>applies</code></strong> — whether the request is in scope for the jurisdiction.</li><li><strong><code>usp_string</code></strong> — the format ad partners expect for CCPA/CPRA.</li><li><strong><code>gpp_string</code></strong> — real encoding across the US sections, not a placeholder.</li><li><strong><code>gpp_sid</code></strong> — the section IDs, ready to pass downstream.</li><li><strong><code>gpc_honored</code></strong> — confirms whether the GPC signal was applied.</li></ul>
 <p>Here&#39;s what a real request looks like:</p>
-<pre><code class="language-bash">curl -X POST https://api.pcapi.fixarestudio.com/v1/consent/encode \
+<pre><code class="language-bash">curl -X POST https://apt.pcapi.fixarestudio.com/v1/consent/encode \
   -H &quot;Content-Type: application/json&quot; \
   -H &quot;X-API-Key: YOUR_API_KEY&quot; \
   -d &#39;{
-    &quot;jurisdiction&quot;: &quot;US&quot;,
-    &quot;notice_given&quot;: true,
+    &quot;jurisdiction&quot;: &quot;US-CA&quot;,
+    &quot;notice_provided&quot;: true,
     &quot;opt_out_sale&quot;: false,
     &quot;opt_out_sharing&quot;: false,
     &quot;gpc_signal&quot;: true
   }&#39;</code></pre>
 <p>And the response:</p>
 <pre><code class="language-json">{
-  &quot;usp_string&quot;: &quot;1YNY&quot;,
-  &quot;gpp_string&quot;: &quot;DBABMA~1YNY&quot;,
-  &quot;gpp_sid&quot;: [2, 6]
+  &quot;applies&quot;: true,
+  &quot;usp_string&quot;: &quot;1YYY&quot;,
+  &quot;gpp_string&quot;: &quot;DBABrw~CAAQAAAAAABA.QA~BAQAAABA.QA&quot;,
+  &quot;gpp_sid&quot;: [7, 8],
+  &quot;gpc_honored&quot;: true
 }</code></pre>
-<p>Notice the <code>1YNY</code>. Even though the caller sent <code>opt_out_sale: false</code> and <code>opt_out_sharing: false</code>, the encoder flipped both to <code>Y</code> because <code>gpc_signal</code> was <code>true</code>. That&#39;s the next section.</p>
+<p>Look closely at the input versus the output. The caller sent <code>opt_out_sale: false</code> and <code>opt_out_sharing: false</code>, yet the returned strings reflect an opt-out, and <code>gpc_honored</code> comes back <code>true</code>. That&#39;s the encoder doing its job, not the caller. More on that below.</p>
 <p>There are also parse and validate endpoints. Both are unmetered (fair use) and only need an API key. If you&#39;re debugging a string someone else generated, you can check it in seconds instead of guessing which bit is off.</p>
 <h2>GPC is treated as authoritative</h2>
 <p>Global Privacy Control isn&#39;t an optional flag here. When <code>gpc_signal</code> is <code>true</code>, the API <strong>forces</strong> <code>opt_out_sale</code> and <code>opt_out_sharing</code> to <code>true</code> in both the USP and GPP output. No exceptions, no &quot;it depends.&quot;</p>
-<p>That matches how GPC is supposed to work legally. It&#39;s an opt-out signal, not a hint. If you&#39;re building for California or any jurisdiction that honors GPC, this removes a whole class of compliance bugs before they happen. You&#39;re not trusting the caller to set the right flags; the encoder enforces the rule at the boundary.</p>
+<p>That matches how GPC is supposed to work legally. It&#39;s an opt-out signal, not a hint. If you&#39;re building for California or any jurisdiction that honors GPC, this removes a whole class of compliance bugs before they happen. You&#39;re not trusting the caller to set the right flags; the encoder enforces the rule at the boundary, and <code>gpc_honored</code> in the response gives you an auditable confirmation that it happened.</p>
 <h2>Stateless by design (and why that matters)</h2>
 <p>The API stores your email, a SHA-256 hash of your key, and request counters. That&#39;s it. Consent never touches the database.</p>
 <p>There&#39;s nothing to leak, nothing to sync, and nothing to purge on a retention schedule. For teams that have been told to minimize data, that&#39;s a genuinely useful property, not just a bullet point on a feature list.</p>
 <p>The free tier gives you <strong>10,000 encodes per month and 1,000 per day</strong>. That&#39;s enough for most early-stage products and internal tools to ship compliance without a procurement conversation. Parsing and validation are unmetered.</p>
 <h2>How to get started</h2>
-<ol><li>Drop your email on the <a href="https://pcapi.fixarestudio.com" target="_blank" rel="noopener noreferrer">landing page</a>. A unique key arrives in seconds. One key per address, and requesting again rotates it.</li><li>Send your consent object to <code>POST /v1/consent/encode</code> with the <code>X-API-Key</code> header.</li><li>Use the returned strings directly in your ad-tech pipeline or consent management flow.</li></ol>
+<ol><li>Drop your email on the <a href="https://pcapi.fixarestudio.com" target="_blank" rel="noopener noreferrer">landing page</a>. A unique key arrives in seconds. One key per address, and requesting again rotates it.</li><li>Send your consent object to <code>POST https://apt.pcapi.fixarestudio.com/v1/consent/encode</code> with the <code>X-API-Key</code> header.</li><li>Use the returned strings directly in your ad-tech pipeline or consent management flow.</li></ol>
 <p>The <a href="https://docs.pcapi.fixarestudio.com" target="_blank" rel="noopener noreferrer">docs</a> include curl and JavaScript examples, plus the rate-limit rules. A 429 response returns <code>limit_window</code> so you can tell a day cap from a month cap.</p>
 <h2>Who this is for</h2>
 <ul><li><strong>Developers</strong> who are tired of maintaining a hand-rolled encoder and the tests that go with it.</li><li><strong>Compliance teams</strong> who want GPC handling to be deterministic, not dependent on how each integration calls the API.</li><li><strong>Startups</strong> that need CCPA/CPRA strings working now, without a vendor review cycle.</li></ul>
@@ -785,7 +787,7 @@
   "slug": "stop-hand-packing-consent-strings",
   "title": "Stop Hand-Packing Consent Strings",
   "excerpt": "A Free US Privacy & IAB GPP Encoder If you've ever had to produce a US Privacy String or an IAB GPP string for a CCPA/CPRA request, you already know how this goes. The spec is…",
-  "cover_image": "https://nwtrcdehilebjafrdyay.supabase.co/storage/v1/object/public/blog-images/1fdd1039-e307-4afa-8220-4fb77690da7f/1798739244413-1798739225281.jpg",
+  "cover_image": "https://nwtrcdehilebjafrdyay.supabase.co/storage/v1/object/public/blog-images/1fdd1039-e307-4afa-8220-4fb77690da7f/1798739803957-1798739778472.jpg",
   "tags": [
     "Consent Strings",
     "IAB GPP Encoder"
@@ -793,7 +795,7 @@
   "author_name": "Sadaqat Ali",
   "author_avatar": "https://nwtrcdehilebjafrdyay.supabase.co/storage/v1/object/public/avatars/1fdd1039-e307-4afa-8220-4fb77690da7f/1785020164862.gif",
   "published_at": "2026-12-31T17:47:48.742+00:00",
-  "updated_at": "2026-12-31T17:47:48.742+00:00"
+  "updated_at": "2026-12-31T17:56:59.71+00:00"
 }</script>
             </article>
         </div>
